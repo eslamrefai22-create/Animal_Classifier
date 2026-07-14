@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>مصنّف حيوانات السافانا</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <main class="page">
+    <header class="hero">
+      <span class="eyebrow">CNN · Flask Deployment</span>
+      <h1>مصنّف حيوانات السافانا</h1>
+      <p class="subtitle">ارفع صورة، والموديل هيحدد نوع الحيوان: جاموس، فيل، وحيد قرن، أو حمار وحشي.</p>
+    </header>
+
+    <section class="panel">
+      <form action="/" method="post" enctype="multipart/form-data" class="upload-form" id="uploadForm">
+        <label for="image" class="dropzone" id="dropzone">
+          <span class="dropzone-icon" id="dropzoneIcon">🐾</span>
+          <span class="dropzone-text" id="dropzoneText">اضغط لاختيار صورة (PNG / JPG)</span>
+          <img id="previewImg" class="preview-img" alt="معاينة الصورة" hidden>
+          <input type="file" name="image" id="image" accept=".png,.jpg,.jpeg" required>
+        </label>
+        <p class="upload-status" id="uploadStatus" hidden>✅ الصورة اترفعت، دوس "صنّف الصورة" عشان تعرف النوع</p>
+        <button type="submit" class="btn" id="submitBtn">صنّف الصورة</button>
+      </form>
+
+      {% if error %}
+        <p class="error">{{ error }}</p>
+      {% endif %}
+
+      {% if prediction %}
+        <div class="result">
+          <div class="result-image">
+            <img src="{{ image_url }}" alt="الصورة المرفوعة">
+          </div>
+          <div class="result-details">
+            <span class="result-label">النتيجة</span>
+            <h2 class="result-class">{{ prediction }}</h2>
+            <div class="confidence-bar">
+              <div class="confidence-fill" style="width: {{ confidence }}%;"></div>
+            </div>
+            <span class="confidence-text">نسبة الثقة: {{ confidence }}%</span>
+          </div>
+        </div>
+      {% endif %}
+    </section>
+
+    <footer class="footer">
+      <span>Buffalo · Elephant · Rhino · Zebra</span>
+    </footer>
+  </main>
+
+  <script>
+    const imageInput = document.getElementById('image');
+    const previewImg = document.getElementById('previewImg');
+    const dropzoneIcon = document.getElementById('dropzoneIcon');
+    const dropzoneText = document.getElementById('dropzoneText');
+    const uploadStatus = document.getElementById('uploadStatus');
+    const submitBtn = document.getElementById('submitBtn');
+    const uploadForm = document.getElementById('uploadForm');
+
+    // لما المستخدم يختار صورة، يظهرها فورًا كمعاينة + رسالة تأكيد
+    imageInput.addEventListener('change', () => {
+      const file = imageInput.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        previewImg.src = e.target.result;
+        previewImg.hidden = false;
+        dropzoneIcon.hidden = true;
+        dropzoneText.textContent = file.name;
+        uploadStatus.hidden = false;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    // نص الزرار بيتغير وقت الإرسال، عشان تعرف إن الموديل شغال بيحلل
+    uploadForm.addEventListener('submit', () => {
+      submitBtn.textContent = 'بيتم التصنيف...';
+      submitBtn.disabled = true;
+    });
+  </script>
+</body>
+</html>
